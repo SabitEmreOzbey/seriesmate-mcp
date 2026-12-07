@@ -1,0 +1,38 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked --extra dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+      - run: uv run python scripts/generate_tool_docs.py --check
+      - run: uv build
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t seriesmate-mcp:test .
+      - name: Smoke test container endpoint
+        run: |
+          docker run -d --name seriesmate -p 127.0.0.1:8000:8000 seriesmate-mcp:test
+          trap 'docker logs seriesmate; docker rm -f seriesmate' EXIT
+          for i in $(seq 1 30); do
+            if curl --silent --fail -H 'Accept: application/json, text/event-stream' -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' http://127.0.0.1:8000/mcp > /tmp/initialized.json; then
+              python3 -c 'import json; assert "serverInfo" in json.load(open("/tmp/initialized.json"))["result"]'
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1

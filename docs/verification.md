@@ -1,0 +1,59 @@
+# Verification record
+
+Date: 2026-12-07
+
+Final checkout: `~/Developer/seriesmate-mcp`, branch `develop`. The clean locked
+installation, lint/format, generated-reference check and all 66 tests were also
+repeated successfully from this final checkout.
+
+## Observed locally
+
+- Clean `uv sync --locked --extra dev` succeeded from `uv.lock`.
+- `uv run --locked pytest -q`: **66 passed**, no warnings, on macOS / Python 3.14.9.
+- `ruff check .`: passed; `ruff format --check .`: passed.
+- Generated tool-reference freshness check passed.
+- Shared skill passed the skill-creator frontmatter/structure validator.
+- Source distribution and wheel built successfully.
+- An isolated wheel-resource check initialized all 40 seed titles without using
+  the source repository's fixture path.
+- Real official-SDK stdio subprocess session: initialize, list tools, bounded
+  search, per-title verification, invalid-input envelope and idempotent feedback.
+- Real loopback Streamable HTTP sessions: valid/invalid bearer authentication,
+  user-specific collection, read-only feedback denial, anonymous demo tool list,
+  hidden personal-tool denial and rate limiting.
+- OAuth protected-resource metadata and 401 challenge passed over HTTP.
+- Signed RS256 JWT HTTP session resolved the configured user and enforced scope.
+  Unit tests rejected wrong signature/issuer/audience, expired/not-yet-valid tokens,
+  missing required claims and malformed scopes. These tests use local keys,
+  not a live external provider.
+- Actual SQLite long-query cancellation and concurrent seed initialization passed.
+- Offline snapshot converter dropped unapproved fields and pseudonymized synthetic
+  user identifiers; preference persistence and cross-user exclusion tests passed.
+- TMDB success, error, timeout and path validation tests used a mocked upstream.
+- Docker image built and ran on Linux / Python 3.12 as UID 10001. A real SDK HTTP
+  session saw three public catalogue tools, retrieved three series of at most
+  30 minutes per episode and verified each via `get_title`. The temporary container
+  and anonymous volume were removed after the check.
+- Installed Hermes CLI help was inspected to verify the documented `mcp add`
+  command. No Hermes configuration was changed.
+
+The Docker build emitted a heuristic `SecretsUsedInArgOrEnv` warning for
+`SERIESMATE_HTTP_AUTH=demo`. That value selects an authentication mode and contains
+no credential. No secrets were supplied to the image build.
+
+## Still required before public v0.1.0
+
+- Connect and run the acceptance flow in actual Codex, Claude and Hermes clients;
+  SDK protocol compatibility does not establish model/skill behavior.
+- Provide HTTPS hosting or a supported private tunnel and register the actual
+  ChatGPT custom MCP connection. Package its real registered mapping with the skill.
+- For personal ChatGPT usage, configure an external OAuth provider and test
+  discovery, registration, consent, refresh and reconnect in the intended account.
+- Test TMDB against a user-provided key and confirm deployment attribution/terms.
+- Run the prepared GitHub Actions workflow remotely, including Python 3.12/3.13/3.14.
+  No remote CI run has been claimed.
+- Review and publish the separate public repository, add sanitized demo media,
+  and create the release tag only after the release checks pass.
+
+No production data, live database connection, mobile app change, remote deployment,
+public publication, client account configuration or release upload was performed.

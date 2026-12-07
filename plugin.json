@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "seriesmate",
+  "version": "0.1.0",
+  "description": "Catalogue-verified film and series recommendations with the Ne Izlesem workflow"
+}

@@ -1,0 +1,9 @@
+# Merge into your own config; replace the path. Do not commit personal tokens.
+[mcp_servers.seriesmate]
+command = "uv"
+args = ["run", "--directory", "/absolute/path/seriesmate-mcp", "seriesmate-mcp"]
+
+# Alternative remote registration (use a distinct server name if keeping both):
+# [mcp_servers.seriesmate_remote]
+# url = "https://your-host.example/mcp"
+# bearer_token_env_var = "SERIESMATE_TOKEN"

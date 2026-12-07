@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "seriesmate": {
+      "command": "uv",
+      "args": ["run", "--directory", "/absolute/path/seriesmate-mcp", "seriesmate-mcp"]
+    }
+  }
+}

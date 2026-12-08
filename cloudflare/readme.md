@@ -24,8 +24,11 @@ cd /Users/sabitemreozbey/Developer/seriesmate-mcp/cloudflare
 For a source checkout without a compiled bundle, first run `npm ci && npm run build`.
 For an extracted archive, run the command from its `cloudflare` folder instead.
 Node.js/npm must be installed; use a supported current Node.js LTS release.
-The script pins Wrangler to 4.172.0, starts browser-based Cloudflare login, then
-runs `wrangler deploy --no-bundle`. Review the Cloudflare authorization request in
+The script pins Wrangler to 4.172.0 and requests only `account:read`, `user:read`
+and `workers_scripts:write` during browser-based Cloudflare login. Wrangler adds
+`offline_access` for token refresh. OAuth credentials are stored in the OS
+keychain via `--use-keyring`; Wrangler persists that keychain preference for later
+invocations. After login, the script runs `wrangler deploy --no-bundle`. Review the Cloudflare authorization request in
 your browser. No token needs to be copied into chat or source files.
 
 Select the intended account if Cloudflare asks. The script creates or updates
@@ -49,6 +52,34 @@ After publishing, verify the tools from a real MCP client before connecting Chat
 No Cloudflare account login or remote publication was performed while preparing
 this package. Cloudflare Free-plan request and CPU limits still apply. Local
 workerd tests do not establish production CPU use or guarantee free-tier fit.
+
+## Deployment permission review
+
+The original first release of `deploy.command` used bare `wrangler login`, which
+requests every Wrangler default scope. That was unnecessarily broad and has been
+corrected. Cancel a still-open old authorization request and rerun the current
+script. Do not accept its original 31-permission request as necessary for this demo.
+
+The new request excludes billing, DNS/zone, routes, KV, R2, D1 and other unrelated
+product scopes. `workers_scripts:write` still covers Worker scripts/subdomains and
+related management operations across the authorized account; it is not limited to
+`seriesmate-mcp`. Use a separate account or a resource-scoped API token if you need
+a boundary around one existing Worker. Creation of a new Worker may require broader
+Workers product access; do not silently expand permissions after a denial.
+
+“Background Access” refers to OAuth refresh access, not macOS screen control,
+filesystem access, SSH, a remote desktop session, a permanent local daemon or a
+public tunnel into this laptop. A stolen credential can still be used within its
+Cloudflare permissions until it expires or is revoked, so credential storage and
+scope selection matter. No code audit can guarantee zero risk.
+
+Only approve the request on Cloudflare's actual authorization domain, normally
+`dash.cloudflare.com`; the screenshot alone cannot verify the browser URL. Never
+paste tokens into chat. If you already granted broad access, review/revoke the
+Wrangler connection through Cloudflare's Connected Applications screen before
+reauthorizing. Revoking the connection can affect other workflows using that login.
+The narrow login has been checked against the installed Wrangler CLI's accepted
+scope names; a real account deployment has not yet been verified.
 
 ## Optional custom domain
 

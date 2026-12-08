@@ -10,7 +10,14 @@ if [[ ! -f dist/seriesmate-mcp.js ]]; then
   exit 1
 fi
 printf '\nSeriesmate MCP: publishes the read-only seed demo to your Cloudflare account.\n'
-printf 'No local tunnel, custom-domain change, database or secret is needed.\n\n'
-npx --yes wrangler@4.172.0 login
+printf 'Requests: account read, user read, Worker scripts write; refresh access is added by Wrangler.\n'
+printf 'Worker script access is account-wide, not restricted to this one Worker.\n'
+printf 'No billing, DNS, routes, KV, R2 or D1 permissions are requested by this script.\n'
+printf 'Review the browser permissions before authorizing; credentials use the OS keychain.\n\n'
+# Request only account discovery, user identity and Worker script deployment.
+# Wrangler also requests offline_access (refresh tokens) automatically.
+# Keep credentials in the OS keychain rather than the default plaintext file.
+npx --yes wrangler@4.172.0 login --use-keyring \
+  --scopes account:read user:read workers_scripts:write
 npx --yes wrangler@4.172.0 deploy --no-bundle --config wrangler.jsonc
 printf '\nDeployment command finished. Copy the HTTPS workers.dev URL above and append /mcp.\n'

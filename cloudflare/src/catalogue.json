@@ -1,0 +1,759 @@
+[
+  {
+    "id": "seed:001",
+    "name": "Arrival",
+    "kind": "movie",
+    "year": 2016,
+    "runtime": 116,
+    "genres": [
+      "drama",
+      "science-fiction"
+    ],
+    "summary": "Illustrative demo entry for Arrival. Genre: drama, science-fiction. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "mindful",
+      "hopeful"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:002",
+    "name": "Knives Out",
+    "kind": "movie",
+    "year": 2019,
+    "runtime": 130,
+    "genres": [
+      "comedy",
+      "mystery"
+    ],
+    "summary": "Illustrative demo entry for Knives Out. Genre: comedy, mystery. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "tense"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:003",
+    "name": "Coherence",
+    "kind": "movie",
+    "year": 2013,
+    "runtime": 89,
+    "genres": [
+      "science-fiction",
+      "thriller"
+    ],
+    "summary": "Illustrative demo entry for Coherence. Genre: science-fiction, thriller. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "tense"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:004",
+    "name": "The Grand Budapest Hotel",
+    "kind": "movie",
+    "year": 2014,
+    "runtime": 99,
+    "genres": [
+      "comedy",
+      "adventure"
+    ],
+    "summary": "Illustrative demo entry for The Grand Budapest Hotel. Genre: comedy, adventure. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "light",
+      "comfort"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:005",
+    "name": "Paddington 2",
+    "kind": "movie",
+    "year": 2017,
+    "runtime": 103,
+    "genres": [
+      "comedy",
+      "family"
+    ],
+    "summary": "Illustrative demo entry for Paddington 2. Genre: comedy, family. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "family",
+      "hopeful",
+      "comfort"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:006",
+    "name": "Inside Out",
+    "kind": "movie",
+    "year": 2015,
+    "runtime": 95,
+    "genres": [
+      "animation",
+      "family"
+    ],
+    "summary": "Illustrative demo entry for Inside Out. Genre: animation, family. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "family",
+      "hopeful"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:007",
+    "name": "The Iron Giant",
+    "kind": "movie",
+    "year": 1999,
+    "runtime": 86,
+    "genres": [
+      "animation",
+      "family"
+    ],
+    "summary": "Illustrative demo entry for The Iron Giant. Genre: animation, family. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "family",
+      "hopeful"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:008",
+    "name": "My Neighbor Totoro",
+    "kind": "movie",
+    "year": 1988,
+    "runtime": 86,
+    "genres": [
+      "animation",
+      "family"
+    ],
+    "summary": "Illustrative demo entry for My Neighbor Totoro. Genre: animation, family. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "family",
+      "comfort"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:009",
+    "name": "Before Sunrise",
+    "kind": "movie",
+    "year": 1995,
+    "runtime": 101,
+    "genres": [
+      "drama",
+      "romance"
+    ],
+    "summary": "Illustrative demo entry for Before Sunrise. Genre: drama, romance. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "mindful",
+      "melancholy"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:010",
+    "name": "Past Lives",
+    "kind": "movie",
+    "year": 2023,
+    "runtime": 106,
+    "genres": [
+      "drama",
+      "romance"
+    ],
+    "summary": "Illustrative demo entry for Past Lives. Genre: drama, romance. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "mindful",
+      "melancholy"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:011",
+    "name": "Aftersun",
+    "kind": "movie",
+    "year": 2022,
+    "runtime": 102,
+    "genres": [
+      "drama"
+    ],
+    "summary": "Illustrative demo entry for Aftersun. Genre: drama. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "melancholy"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:012",
+    "name": "Little Miss Sunshine",
+    "kind": "movie",
+    "year": 2006,
+    "runtime": 101,
+    "genres": [
+      "comedy",
+      "drama"
+    ],
+    "summary": "Illustrative demo entry for Little Miss Sunshine. Genre: comedy, drama. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "hopeful",
+      "light"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:013",
+    "name": "Chef",
+    "kind": "movie",
+    "year": 2014,
+    "runtime": 114,
+    "genres": [
+      "comedy",
+      "drama"
+    ],
+    "summary": "Illustrative demo entry for Chef. Genre: comedy, drama. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "comfort",
+      "hopeful"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:014",
+    "name": "The Secret Life of Walter Mitty",
+    "kind": "movie",
+    "year": 2013,
+    "runtime": 114,
+    "genres": [
+      "adventure",
+      "comedy"
+    ],
+    "summary": "Illustrative demo entry for The Secret Life of Walter Mitty. Genre: adventure, comedy. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "hopeful",
+      "light"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:015",
+    "name": "The Truman Show",
+    "kind": "movie",
+    "year": 1998,
+    "runtime": 103,
+    "genres": [
+      "comedy",
+      "drama"
+    ],
+    "summary": "Illustrative demo entry for The Truman Show. Genre: comedy, drama. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "hopeful"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:016",
+    "name": "Moon",
+    "kind": "movie",
+    "year": 2009,
+    "runtime": 97,
+    "genres": [
+      "science-fiction",
+      "drama"
+    ],
+    "summary": "Illustrative demo entry for Moon. Genre: science-fiction, drama. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "melancholy"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:017",
+    "name": "Source Code",
+    "kind": "movie",
+    "year": 2011,
+    "runtime": 93,
+    "genres": [
+      "science-fiction",
+      "thriller"
+    ],
+    "summary": "Illustrative demo entry for Source Code. Genre: science-fiction, thriller. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "tense"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:018",
+    "name": "Searching",
+    "kind": "movie",
+    "year": 2018,
+    "runtime": 102,
+    "genres": [
+      "thriller",
+      "mystery"
+    ],
+    "summary": "Illustrative demo entry for Searching. Genre: thriller, mystery. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "tense"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:019",
+    "name": "Run Lola Run",
+    "kind": "movie",
+    "year": 1998,
+    "runtime": 81,
+    "genres": [
+      "thriller",
+      "crime"
+    ],
+    "summary": "Illustrative demo entry for Run Lola Run. Genre: thriller, crime. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "tense"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:020",
+    "name": "The Guilty",
+    "kind": "movie",
+    "year": 2018,
+    "runtime": 85,
+    "genres": [
+      "thriller",
+      "crime"
+    ],
+    "summary": "Illustrative demo entry for The Guilty. Genre: thriller, crime. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "tense",
+      "puzzle"
+    ],
+    "seasons": null,
+    "episodes": null,
+    "source": "seed"
+  },
+  {
+    "id": "seed:021",
+    "name": "Brooklyn Nine-Nine",
+    "kind": "series",
+    "year": 2013,
+    "runtime": 22,
+    "genres": [
+      "comedy",
+      "crime"
+    ],
+    "summary": "Illustrative demo entry for Brooklyn Nine-Nine. Genre: comedy, crime. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "light",
+      "comfort"
+    ],
+    "seasons": 8,
+    "episodes": 153,
+    "source": "seed"
+  },
+  {
+    "id": "seed:022",
+    "name": "The Good Place",
+    "kind": "series",
+    "year": 2016,
+    "runtime": 22,
+    "genres": [
+      "comedy",
+      "fantasy"
+    ],
+    "summary": "Illustrative demo entry for The Good Place. Genre: comedy, fantasy. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "light",
+      "hopeful",
+      "puzzle"
+    ],
+    "seasons": 4,
+    "episodes": 53,
+    "source": "seed"
+  },
+  {
+    "id": "seed:023",
+    "name": "Ted Lasso",
+    "kind": "series",
+    "year": 2020,
+    "runtime": 30,
+    "genres": [
+      "comedy",
+      "drama"
+    ],
+    "summary": "Illustrative demo entry for Ted Lasso. Genre: comedy, drama. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "comfort",
+      "hopeful"
+    ],
+    "seasons": 3,
+    "episodes": 34,
+    "source": "seed"
+  },
+  {
+    "id": "seed:024",
+    "name": "Detectorists",
+    "kind": "series",
+    "year": 2014,
+    "runtime": 30,
+    "genres": [
+      "comedy",
+      "drama"
+    ],
+    "summary": "Illustrative demo entry for Detectorists. Genre: comedy, drama. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "comfort",
+      "light"
+    ],
+    "seasons": 3,
+    "episodes": 19,
+    "source": "seed"
+  },
+  {
+    "id": "seed:025",
+    "name": "Derry Girls",
+    "kind": "series",
+    "year": 2018,
+    "runtime": 24,
+    "genres": [
+      "comedy"
+    ],
+    "summary": "Illustrative demo entry for Derry Girls. Genre: comedy. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "light"
+    ],
+    "seasons": 3,
+    "episodes": 19,
+    "source": "seed"
+  },
+  {
+    "id": "seed:026",
+    "name": "Modern Family",
+    "kind": "series",
+    "year": 2009,
+    "runtime": 22,
+    "genres": [
+      "comedy",
+      "family"
+    ],
+    "summary": "Illustrative demo entry for Modern Family. Genre: comedy, family. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "light",
+      "comfort"
+    ],
+    "seasons": 11,
+    "episodes": 250,
+    "source": "seed"
+  },
+  {
+    "id": "seed:027",
+    "name": "Avatar: The Last Airbender",
+    "kind": "series",
+    "year": 2005,
+    "runtime": 23,
+    "genres": [
+      "animation",
+      "family"
+    ],
+    "summary": "Illustrative demo entry for Avatar: The Last Airbender. Genre: animation, family. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "family",
+      "hopeful"
+    ],
+    "seasons": 3,
+    "episodes": 61,
+    "source": "seed"
+  },
+  {
+    "id": "seed:028",
+    "name": "Bluey",
+    "kind": "series",
+    "year": 2018,
+    "runtime": 7,
+    "genres": [
+      "animation",
+      "family"
+    ],
+    "summary": "Illustrative demo entry for Bluey. Genre: animation, family. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "family",
+      "comfort"
+    ],
+    "seasons": 3,
+    "episodes": 154,
+    "source": "seed"
+  },
+  {
+    "id": "seed:029",
+    "name": "Gravity Falls",
+    "kind": "series",
+    "year": 2012,
+    "runtime": 22,
+    "genres": [
+      "animation",
+      "family",
+      "mystery"
+    ],
+    "summary": "Illustrative demo entry for Gravity Falls. Genre: animation, family, mystery. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "family",
+      "puzzle"
+    ],
+    "seasons": 2,
+    "episodes": 40,
+    "source": "seed"
+  },
+  {
+    "id": "seed:030",
+    "name": "Hilda",
+    "kind": "series",
+    "year": 2018,
+    "runtime": 24,
+    "genres": [
+      "animation",
+      "family"
+    ],
+    "summary": "Illustrative demo entry for Hilda. Genre: animation, family. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "family",
+      "comfort"
+    ],
+    "seasons": 3,
+    "episodes": 34,
+    "source": "seed"
+  },
+  {
+    "id": "seed:031",
+    "name": "Severance",
+    "kind": "series",
+    "year": 2022,
+    "runtime": 50,
+    "genres": [
+      "science-fiction",
+      "thriller"
+    ],
+    "summary": "Illustrative demo entry for Severance. Genre: science-fiction, thriller. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "tense"
+    ],
+    "seasons": 2,
+    "episodes": 19,
+    "source": "seed"
+  },
+  {
+    "id": "seed:032",
+    "name": "Dark",
+    "kind": "series",
+    "year": 2017,
+    "runtime": 50,
+    "genres": [
+      "science-fiction",
+      "mystery"
+    ],
+    "summary": "Illustrative demo entry for Dark. Genre: science-fiction, mystery. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "tense"
+    ],
+    "seasons": 3,
+    "episodes": 26,
+    "source": "seed"
+  },
+  {
+    "id": "seed:033",
+    "name": "Black Mirror",
+    "kind": "series",
+    "year": 2011,
+    "runtime": 50,
+    "genres": [
+      "science-fiction",
+      "thriller"
+    ],
+    "summary": "Illustrative demo entry for Black Mirror. Genre: science-fiction, thriller. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "tense"
+    ],
+    "seasons": 6,
+    "episodes": 27,
+    "source": "seed"
+  },
+  {
+    "id": "seed:034",
+    "name": "The Twilight Zone",
+    "kind": "series",
+    "year": 1959,
+    "runtime": 25,
+    "genres": [
+      "science-fiction",
+      "mystery"
+    ],
+    "summary": "Illustrative demo entry for The Twilight Zone. Genre: science-fiction, mystery. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "tense"
+    ],
+    "seasons": 5,
+    "episodes": 156,
+    "source": "seed"
+  },
+  {
+    "id": "seed:035",
+    "name": "Inside No. 9",
+    "kind": "series",
+    "year": 2014,
+    "runtime": 30,
+    "genres": [
+      "comedy",
+      "thriller"
+    ],
+    "summary": "Illustrative demo entry for Inside No. 9. Genre: comedy, thriller. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "puzzle",
+      "tense"
+    ],
+    "seasons": 9,
+    "episodes": 55,
+    "source": "seed"
+  },
+  {
+    "id": "seed:036",
+    "name": "The Bear",
+    "kind": "series",
+    "year": 2022,
+    "runtime": 30,
+    "genres": [
+      "drama",
+      "comedy"
+    ],
+    "summary": "Illustrative demo entry for The Bear. Genre: drama, comedy. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "tense",
+      "hopeful"
+    ],
+    "seasons": 3,
+    "episodes": 28,
+    "source": "seed"
+  },
+  {
+    "id": "seed:037",
+    "name": "Fleabag",
+    "kind": "series",
+    "year": 2016,
+    "runtime": 27,
+    "genres": [
+      "comedy",
+      "drama"
+    ],
+    "summary": "Illustrative demo entry for Fleabag. Genre: comedy, drama. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "melancholy"
+    ],
+    "seasons": 2,
+    "episodes": 12,
+    "source": "seed"
+  },
+  {
+    "id": "seed:038",
+    "name": "After Life",
+    "kind": "series",
+    "year": 2019,
+    "runtime": 30,
+    "genres": [
+      "comedy",
+      "drama"
+    ],
+    "summary": "Illustrative demo entry for After Life. Genre: comedy, drama. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "melancholy",
+      "hopeful"
+    ],
+    "seasons": 3,
+    "episodes": 18,
+    "source": "seed"
+  },
+  {
+    "id": "seed:039",
+    "name": "Over the Garden Wall",
+    "kind": "series",
+    "year": 2014,
+    "runtime": 11,
+    "genres": [
+      "animation",
+      "fantasy"
+    ],
+    "summary": "Illustrative demo entry for Over the Garden Wall. Genre: animation, fantasy. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "melancholy",
+      "puzzle"
+    ],
+    "seasons": 1,
+    "episodes": 10,
+    "source": "seed"
+  },
+  {
+    "id": "seed:040",
+    "name": "Scavengers Reign",
+    "kind": "series",
+    "year": 2023,
+    "runtime": 25,
+    "genres": [
+      "animation",
+      "science-fiction"
+    ],
+    "summary": "Illustrative demo entry for Scavengers Reign. Genre: animation, science-fiction. Use tags and runtime to explore recommendations; verify factual metadata elsewhere.",
+    "tags": [
+      "mindful",
+      "tense"
+    ],
+    "seasons": 1,
+    "episodes": 12,
+    "source": "seed"
+  }
+]

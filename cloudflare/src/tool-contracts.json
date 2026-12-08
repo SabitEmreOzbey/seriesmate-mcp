@@ -1,0 +1,1518 @@
+[
+  {
+    "name": "search_titles",
+    "description": "Discover verified catalogue titles by mood, genre, year and runtime. Excludes watched/currently watching and rejected titles for this user.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "default": "",
+          "description": "Title text; empty for discovery",
+          "maxLength": 200,
+          "title": "Query",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "series",
+                "movie"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Film or series filter",
+          "title": "Kind"
+        },
+        "genres": {
+          "description": "All required genres, lowercase English",
+          "items": {
+            "maxLength": 40,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Genres",
+          "type": "array"
+        },
+        "mood": {
+          "anyOf": [
+            {
+              "enum": [
+                "hafif",
+                "gerilimli",
+                "huzunlu",
+                "umutlu",
+                "akil_oyunu",
+                "rahatlatici",
+                "kisa",
+                "aile"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Deterministic mood filter",
+          "title": "Mood"
+        },
+        "year_min": {
+          "anyOf": [
+            {
+              "maximum": 2100,
+              "minimum": 1888,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Earliest release year",
+          "title": "Year Min"
+        },
+        "year_max": {
+          "anyOf": [
+            {
+              "maximum": 2100,
+              "minimum": 1888,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Latest release year",
+          "title": "Year Max"
+        },
+        "max_runtime": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum film or episode length in minutes",
+          "title": "Max Runtime"
+        },
+        "limit": {
+          "default": 10,
+          "description": "Maximum results, 1 to 25",
+          "maximum": 25,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "title": "SearchInput",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "CollectionItem": {
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/TitleCard",
+              "description": "Verified catalogue title"
+            },
+            "status": {
+              "description": "User library status",
+              "enum": [
+                "watching",
+                "completed",
+                "watchlist"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "rating": {
+              "anyOf": [
+                {
+                  "maximum": 10,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Personal rating out of ten",
+              "title": "Rating"
+            }
+          },
+          "required": [
+            "title",
+            "status"
+          ],
+          "title": "CollectionItem",
+          "type": "object"
+        },
+        "FeedbackRecord": {
+          "additionalProperties": false,
+          "properties": {
+            "title_id": {
+              "description": "Catalogue ID receiving feedback",
+              "title": "Title Id",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Most recent explicit reaction to this title",
+              "enum": [
+                "accepted",
+                "rejected",
+                "ignored"
+              ],
+              "title": "Verdict",
+              "type": "string"
+            },
+            "mood": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "hafif",
+                    "gerilimli",
+                    "huzunlu",
+                    "umutlu",
+                    "akil_oyunu",
+                    "rahatlatici",
+                    "kisa",
+                    "aile"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Associated mood",
+              "title": "Mood"
+            }
+          },
+          "required": [
+            "title_id",
+            "verdict",
+            "mood"
+          ],
+          "title": "FeedbackRecord",
+          "type": "object"
+        },
+        "SimilarTitle": {
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/TitleCard",
+              "description": "Similar catalogue title"
+            },
+            "score": {
+              "description": "Deterministic ranking score, not a probability",
+              "title": "Score",
+              "type": "number"
+            },
+            "reasons": {
+              "description": "Genre, tag and year overlap explanations",
+              "items": {
+                "type": "string"
+              },
+              "title": "Reasons",
+              "type": "array"
+            }
+          },
+          "required": [
+            "title",
+            "score",
+            "reasons"
+          ],
+          "title": "SimilarTitle",
+          "type": "object"
+        },
+        "TitleCard": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Stable catalogue ID, including source prefix",
+              "title": "Id",
+              "type": "string"
+            },
+            "name": {
+              "description": "Title name",
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "description": "Film or series",
+              "enum": [
+                "series",
+                "movie"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "year": {
+              "description": "First release year",
+              "title": "Year",
+              "type": "integer"
+            },
+            "runtime": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Film or episode runtime in minutes, null if unknown",
+              "title": "Runtime"
+            },
+            "genres": {
+              "description": "English genre names",
+              "items": {
+                "type": "string"
+              },
+              "title": "Genres",
+              "type": "array"
+            },
+            "summary": {
+              "description": "Short spoiler-free catalogue synopsis",
+              "maxLength": 400,
+              "title": "Summary",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "year",
+            "runtime",
+            "genres",
+            "summary"
+          ],
+          "title": "TitleCard",
+          "type": "object"
+        },
+        "TitleDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Stable catalogue ID, including source prefix",
+              "title": "Id",
+              "type": "string"
+            },
+            "name": {
+              "description": "Title name",
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "description": "Film or series",
+              "enum": [
+                "series",
+                "movie"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "year": {
+              "description": "First release year",
+              "title": "Year",
+              "type": "integer"
+            },
+            "runtime": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Film or episode runtime in minutes, null if unknown",
+              "title": "Runtime"
+            },
+            "genres": {
+              "description": "English genre names",
+              "items": {
+                "type": "string"
+              },
+              "title": "Genres",
+              "type": "array"
+            },
+            "summary": {
+              "description": "Short spoiler-free catalogue synopsis",
+              "maxLength": 400,
+              "title": "Summary",
+              "type": "string"
+            },
+            "tags": {
+              "description": "Deterministic mood and similarity tags",
+              "items": {
+                "type": "string"
+              },
+              "title": "Tags",
+              "type": "array"
+            },
+            "seasons": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of seasons if known",
+              "title": "Seasons"
+            },
+            "episodes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of episodes if known",
+              "title": "Episodes"
+            },
+            "source": {
+              "description": "seed, snapshot or tmdb; seed metadata is illustrative",
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "year",
+            "runtime",
+            "genres",
+            "summary",
+            "tags",
+            "source"
+          ],
+          "title": "TitleDetail",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "description": "Whether the operation succeeded",
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "invalid_input",
+                "not_found",
+                "unauthorized",
+                "forbidden",
+                "rate_limited",
+                "timeout",
+                "upstream_error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stable machine-readable error",
+          "title": "Error Code"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Safe human-readable error",
+          "title": "Message"
+        },
+        "retryable": {
+          "default": false,
+          "description": "Whether retrying may help",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "items": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TitleCard"
+                  },
+                  {
+                    "$ref": "#/$defs/CollectionItem"
+                  },
+                  {
+                    "$ref": "#/$defs/SimilarTitle"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Bounded search, collection or similarity results",
+          "title": "Items"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Count after filters, when available",
+          "title": "Total"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TitleDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Verified title details"
+        },
+        "feedback": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FeedbackRecord"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Latest reactions, at most 25; use to avoid rejected suggestions",
+          "title": "Feedback"
+        },
+        "feedback_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stable feedback record ID",
+          "title": "Feedback Id"
+        },
+        "deduplicated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "True on identical feedback retry",
+          "title": "Deduplicated"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "title": "ToolResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_title",
+    "description": "Verify a catalogue ID and retrieve bounded, spoiler-free details. Always verify each title before recommending it.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "title_id": {
+          "description": "Opaque catalogue ID",
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Title Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title_id"
+      ],
+      "title": "TitleInput",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "CollectionItem": {
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/TitleCard",
+              "description": "Verified catalogue title"
+            },
+            "status": {
+              "description": "User library status",
+              "enum": [
+                "watching",
+                "completed",
+                "watchlist"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "rating": {
+              "anyOf": [
+                {
+                  "maximum": 10,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Personal rating out of ten",
+              "title": "Rating"
+            }
+          },
+          "required": [
+            "title",
+            "status"
+          ],
+          "title": "CollectionItem",
+          "type": "object"
+        },
+        "FeedbackRecord": {
+          "additionalProperties": false,
+          "properties": {
+            "title_id": {
+              "description": "Catalogue ID receiving feedback",
+              "title": "Title Id",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Most recent explicit reaction to this title",
+              "enum": [
+                "accepted",
+                "rejected",
+                "ignored"
+              ],
+              "title": "Verdict",
+              "type": "string"
+            },
+            "mood": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "hafif",
+                    "gerilimli",
+                    "huzunlu",
+                    "umutlu",
+                    "akil_oyunu",
+                    "rahatlatici",
+                    "kisa",
+                    "aile"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Associated mood",
+              "title": "Mood"
+            }
+          },
+          "required": [
+            "title_id",
+            "verdict",
+            "mood"
+          ],
+          "title": "FeedbackRecord",
+          "type": "object"
+        },
+        "SimilarTitle": {
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/TitleCard",
+              "description": "Similar catalogue title"
+            },
+            "score": {
+              "description": "Deterministic ranking score, not a probability",
+              "title": "Score",
+              "type": "number"
+            },
+            "reasons": {
+              "description": "Genre, tag and year overlap explanations",
+              "items": {
+                "type": "string"
+              },
+              "title": "Reasons",
+              "type": "array"
+            }
+          },
+          "required": [
+            "title",
+            "score",
+            "reasons"
+          ],
+          "title": "SimilarTitle",
+          "type": "object"
+        },
+        "TitleCard": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Stable catalogue ID, including source prefix",
+              "title": "Id",
+              "type": "string"
+            },
+            "name": {
+              "description": "Title name",
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "description": "Film or series",
+              "enum": [
+                "series",
+                "movie"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "year": {
+              "description": "First release year",
+              "title": "Year",
+              "type": "integer"
+            },
+            "runtime": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Film or episode runtime in minutes, null if unknown",
+              "title": "Runtime"
+            },
+            "genres": {
+              "description": "English genre names",
+              "items": {
+                "type": "string"
+              },
+              "title": "Genres",
+              "type": "array"
+            },
+            "summary": {
+              "description": "Short spoiler-free catalogue synopsis",
+              "maxLength": 400,
+              "title": "Summary",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "year",
+            "runtime",
+            "genres",
+            "summary"
+          ],
+          "title": "TitleCard",
+          "type": "object"
+        },
+        "TitleDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Stable catalogue ID, including source prefix",
+              "title": "Id",
+              "type": "string"
+            },
+            "name": {
+              "description": "Title name",
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "description": "Film or series",
+              "enum": [
+                "series",
+                "movie"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "year": {
+              "description": "First release year",
+              "title": "Year",
+              "type": "integer"
+            },
+            "runtime": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Film or episode runtime in minutes, null if unknown",
+              "title": "Runtime"
+            },
+            "genres": {
+              "description": "English genre names",
+              "items": {
+                "type": "string"
+              },
+              "title": "Genres",
+              "type": "array"
+            },
+            "summary": {
+              "description": "Short spoiler-free catalogue synopsis",
+              "maxLength": 400,
+              "title": "Summary",
+              "type": "string"
+            },
+            "tags": {
+              "description": "Deterministic mood and similarity tags",
+              "items": {
+                "type": "string"
+              },
+              "title": "Tags",
+              "type": "array"
+            },
+            "seasons": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of seasons if known",
+              "title": "Seasons"
+            },
+            "episodes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of episodes if known",
+              "title": "Episodes"
+            },
+            "source": {
+              "description": "seed, snapshot or tmdb; seed metadata is illustrative",
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "year",
+            "runtime",
+            "genres",
+            "summary",
+            "tags",
+            "source"
+          ],
+          "title": "TitleDetail",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "description": "Whether the operation succeeded",
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "invalid_input",
+                "not_found",
+                "unauthorized",
+                "forbidden",
+                "rate_limited",
+                "timeout",
+                "upstream_error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stable machine-readable error",
+          "title": "Error Code"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Safe human-readable error",
+          "title": "Message"
+        },
+        "retryable": {
+          "default": false,
+          "description": "Whether retrying may help",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "items": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TitleCard"
+                  },
+                  {
+                    "$ref": "#/$defs/CollectionItem"
+                  },
+                  {
+                    "$ref": "#/$defs/SimilarTitle"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Bounded search, collection or similarity results",
+          "title": "Items"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Count after filters, when available",
+          "title": "Total"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TitleDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Verified title details"
+        },
+        "feedback": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FeedbackRecord"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Latest reactions, at most 25; use to avoid rejected suggestions",
+          "title": "Feedback"
+        },
+        "feedback_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stable feedback record ID",
+          "title": "Feedback Id"
+        },
+        "deduplicated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "True on identical feedback retry",
+          "title": "Deduplicated"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "title": "ToolResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_similar_titles",
+    "description": "Find catalogue titles ranked by deterministic genre/tag/year overlap, with reasons. Excludes watched and rejected titles.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "title_id": {
+          "description": "Opaque catalogue ID",
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Title Id",
+          "type": "string"
+        },
+        "limit": {
+          "default": 5,
+          "description": "Maximum similar titles",
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "title_id"
+      ],
+      "title": "SimilarInput",
+      "type": "object"
+    },
+    "outputSchema": {
+      "$defs": {
+        "CollectionItem": {
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/TitleCard",
+              "description": "Verified catalogue title"
+            },
+            "status": {
+              "description": "User library status",
+              "enum": [
+                "watching",
+                "completed",
+                "watchlist"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "rating": {
+              "anyOf": [
+                {
+                  "maximum": 10,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Personal rating out of ten",
+              "title": "Rating"
+            }
+          },
+          "required": [
+            "title",
+            "status"
+          ],
+          "title": "CollectionItem",
+          "type": "object"
+        },
+        "FeedbackRecord": {
+          "additionalProperties": false,
+          "properties": {
+            "title_id": {
+              "description": "Catalogue ID receiving feedback",
+              "title": "Title Id",
+              "type": "string"
+            },
+            "verdict": {
+              "description": "Most recent explicit reaction to this title",
+              "enum": [
+                "accepted",
+                "rejected",
+                "ignored"
+              ],
+              "title": "Verdict",
+              "type": "string"
+            },
+            "mood": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "hafif",
+                    "gerilimli",
+                    "huzunlu",
+                    "umutlu",
+                    "akil_oyunu",
+                    "rahatlatici",
+                    "kisa",
+                    "aile"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Associated mood",
+              "title": "Mood"
+            }
+          },
+          "required": [
+            "title_id",
+            "verdict",
+            "mood"
+          ],
+          "title": "FeedbackRecord",
+          "type": "object"
+        },
+        "SimilarTitle": {
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/TitleCard",
+              "description": "Similar catalogue title"
+            },
+            "score": {
+              "description": "Deterministic ranking score, not a probability",
+              "title": "Score",
+              "type": "number"
+            },
+            "reasons": {
+              "description": "Genre, tag and year overlap explanations",
+              "items": {
+                "type": "string"
+              },
+              "title": "Reasons",
+              "type": "array"
+            }
+          },
+          "required": [
+            "title",
+            "score",
+            "reasons"
+          ],
+          "title": "SimilarTitle",
+          "type": "object"
+        },
+        "TitleCard": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Stable catalogue ID, including source prefix",
+              "title": "Id",
+              "type": "string"
+            },
+            "name": {
+              "description": "Title name",
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "description": "Film or series",
+              "enum": [
+                "series",
+                "movie"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "year": {
+              "description": "First release year",
+              "title": "Year",
+              "type": "integer"
+            },
+            "runtime": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Film or episode runtime in minutes, null if unknown",
+              "title": "Runtime"
+            },
+            "genres": {
+              "description": "English genre names",
+              "items": {
+                "type": "string"
+              },
+              "title": "Genres",
+              "type": "array"
+            },
+            "summary": {
+              "description": "Short spoiler-free catalogue synopsis",
+              "maxLength": 400,
+              "title": "Summary",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "year",
+            "runtime",
+            "genres",
+            "summary"
+          ],
+          "title": "TitleCard",
+          "type": "object"
+        },
+        "TitleDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "description": "Stable catalogue ID, including source prefix",
+              "title": "Id",
+              "type": "string"
+            },
+            "name": {
+              "description": "Title name",
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "description": "Film or series",
+              "enum": [
+                "series",
+                "movie"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "year": {
+              "description": "First release year",
+              "title": "Year",
+              "type": "integer"
+            },
+            "runtime": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Film or episode runtime in minutes, null if unknown",
+              "title": "Runtime"
+            },
+            "genres": {
+              "description": "English genre names",
+              "items": {
+                "type": "string"
+              },
+              "title": "Genres",
+              "type": "array"
+            },
+            "summary": {
+              "description": "Short spoiler-free catalogue synopsis",
+              "maxLength": 400,
+              "title": "Summary",
+              "type": "string"
+            },
+            "tags": {
+              "description": "Deterministic mood and similarity tags",
+              "items": {
+                "type": "string"
+              },
+              "title": "Tags",
+              "type": "array"
+            },
+            "seasons": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of seasons if known",
+              "title": "Seasons"
+            },
+            "episodes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Number of episodes if known",
+              "title": "Episodes"
+            },
+            "source": {
+              "description": "seed, snapshot or tmdb; seed metadata is illustrative",
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "kind",
+            "year",
+            "runtime",
+            "genres",
+            "summary",
+            "tags",
+            "source"
+          ],
+          "title": "TitleDetail",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "description": "Whether the operation succeeded",
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "invalid_input",
+                "not_found",
+                "unauthorized",
+                "forbidden",
+                "rate_limited",
+                "timeout",
+                "upstream_error"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stable machine-readable error",
+          "title": "Error Code"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Safe human-readable error",
+          "title": "Message"
+        },
+        "retryable": {
+          "default": false,
+          "description": "Whether retrying may help",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "items": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/TitleCard"
+                  },
+                  {
+                    "$ref": "#/$defs/CollectionItem"
+                  },
+                  {
+                    "$ref": "#/$defs/SimilarTitle"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Bounded search, collection or similarity results",
+          "title": "Items"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Count after filters, when available",
+          "title": "Total"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TitleDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Verified title details"
+        },
+        "feedback": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FeedbackRecord"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Latest reactions, at most 25; use to avoid rejected suggestions",
+          "title": "Feedback"
+        },
+        "feedback_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stable feedback record ID",
+          "title": "Feedback Id"
+        },
+        "deduplicated": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "True on identical feedback retry",
+          "title": "Deduplicated"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "title": "ToolResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

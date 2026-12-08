@@ -1,0 +1,25 @@
+{
+  "name": "seriesmate-mcp-cloudflare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "generate:seed": "python3 scripts/generate_seed.py",
+    "build": "node scripts/build.mjs",
+    "dev": "wrangler dev",
+    "login": "wrangler login",
+    "deploy": "npm run build && wrangler deploy",
+    "check:deploy": "npm run build && wrangler deploy --dry-run --outdir .wrangler/dry-run"
+  },
+  "dependencies": {
+    "agents": "0.35.1",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0",
+    "wrangler": "4.172.0"
+  }
+}

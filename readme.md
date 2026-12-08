@@ -7,6 +7,15 @@ The default catalogue contains 40 illustrative film/series fixtures and two
 synthetic users. It works without an LLM API key, TMDB key or Seriesmate account.
 This project provides tools; the connected client's model writes the recommendations.
 
+## Cloudflare hosted demo
+
+A real Cloudflare Workers implementation of the three public catalogue tools is
+available under [cloudflare/](cloudflare/readme.md). It includes a single bundled
+Worker and `deploy.command` for direct upload through Wrangler. No Hello World
+placeholder, static-file upload or laptop tunnel is required. Login/publication
+and domain attachment are separate user-run steps; no remote deployment has been
+performed. Private collection and feedback tools remain in the Python server.
+
 ## Quick start
 
 Python 3.12+ and [uv](https://docs.astral.sh/uv/) are required for these commands.

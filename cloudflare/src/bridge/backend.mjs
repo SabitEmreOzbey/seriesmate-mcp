@@ -65,7 +65,7 @@ export function createSeriesmateProvider(env, fetcher = fetch) {
         const body = JSON.stringify({ operation, arguments: args });
         const signedHeaders = await signRequest(secret, body);
         stage = 'connection';
-        const response = await fetcher(url, { method: 'POST', redirect: 'error',
+        const response = await fetcher(url, { method: 'POST', redirect: 'manual',
           headers: { 'Content-Type': 'application/json', ...signedHeaders },
           body, signal: AbortSignal.timeout(5000) });
         if (!response.ok) {

@@ -34,6 +34,7 @@ test('a valid request traverses Worker adapter and signed Edge boundary', async 
   } });
   const provider = createSeriesmateProvider(env, async (endpoint, options) => {
     assert.equal(endpoint, url);
+    assert.equal(options.redirect, 'manual');
     assert.ok(!Object.hasOwn(options.headers, 'Authorization'));
     assert.ok(!JSON.stringify(options.headers).includes(secret));
     return edge(new Request(endpoint, options));
@@ -186,4 +187,17 @@ test('diagnostic stages reveal no upstream values or credentials', async () => {
     assert.equal(result.message, `Catalogue bridge failed at ${stage}`);
     assert.ok(!JSON.stringify(result).includes(secret));
   }
+});
+
+
+test('redirect responses are rejected without following them', async () => {
+  let calls = 0;
+  const provider = createSeriesmateProvider(env, async (_, options) => {
+    calls++;
+    assert.equal(options.redirect, 'manual');
+    return new Response(null, { status: 302, headers: { Location: 'https://evil.example' } });
+  });
+  const result = await provider.invoke('search_titles', { limit: 3 });
+  assert.equal(result.ok, false);
+  assert.equal(calls, 1);
 });

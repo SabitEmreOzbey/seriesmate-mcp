@@ -1,0 +1,5 @@
+import { build } from 'esbuild';
+import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
+const bundle=await build({stdin:{contents:`import {providerFor} from './src/worker.mjs'; export default { async fetch(){const provider=providerFor({SERIESMATE_SOURCE:'seriesmate',SERIESMATE_CATALOG_URL:'https://example-project.supabase.co/functions/v1/mcp-catalog',SERIESMATE_MCP_CATALOG_SECRET:'11'.repeat(32)}); return Response.json(await provider.invoke('search_titles',{kind:'series',genres:['comedy'],max_runtime:30,limit:3}));}}`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'browser',external:['cloudflare:*','node:*']});
+const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:bundle.outputFiles[0].text,compatibilityDate:'2026-12-08',compatibilityFlags:['nodejs_compat'],outboundService:async () => Response.json({ok:true,items:[],total:0})}));
+try {const result=await (await mf.dispatchFetch('http://localhost/')).json(); if(!result.ok) throw new Error(JSON.stringify(result)); console.log('PASS: default fetch reaches mocked backend in workerd');}finally{await mf.dispose();}

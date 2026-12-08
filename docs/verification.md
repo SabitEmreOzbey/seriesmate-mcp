@@ -84,3 +84,16 @@ returned `source: seriesmate`. The discovery result of 96 is candidate-pool-loca
 This is user-supplied evidence, not an agent production query. Edge and Worker
 activation remain pending. The configuration helper passed mocked success and
 secret-upload failure checks; no real deployment commands were executed.
+
+
+## 2026-12-08: Cloudflare connection regression
+
+The user's deployed request failed at the connection stage. A local workerd test
+with all outbound HTTP mocked reproduced the failure. Its exception identified
+`redirect: error` as unsupported without the `fetch_redirect_error` compatibility
+flag. Changing the Worker adapter to `redirect: manual` passed the same runtime
+check; non-success responses, including redirects, remain rejected without following.
+No additional compatibility flag or production query was used. Node mocks alone
+had not caught this platform difference. Run the regression from `cloudflare/`:
+`node scripts/check-bridge-runtime.mjs` (requires installed build dependencies).
+The production result still requires user redeployment and verification.

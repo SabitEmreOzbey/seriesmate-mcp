@@ -97,3 +97,15 @@ No additional compatibility flag or production query was used. Node mocks alone
 had not caught this platform difference. Run the regression from `cloudflare/`:
 `node scripts/check-bridge-runtime.mjs` (requires installed build dependencies).
 The production result still requires user redeployment and verification.
+
+
+## 2026-12-08: persistent shared backend quota
+
+Prepared a SQLite Durable Object shared by all real-catalogue Worker instances and
+hostnames, enforcing 30 admissions per rolling 60 seconds. Missing/unavailable quota
+fails closed before Supabase. 43 Node tests passed. A local workerd test sent 40
+concurrent calls through two Worker instances/hosts: exactly 30 reached mocked
+backend HTTP, ten were denied, and exhaustion survived restart. No-bundle Wrangler
+dry run recognized the binding. No production query, load test or deployment was
+performed by the agent. Deployment and user verification remain pending. Direct
+unsigned Edge invocation cost and Worker/DO ingress cost are not capped by this quota.

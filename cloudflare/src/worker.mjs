@@ -3,6 +3,7 @@ import { createMcpHandler } from 'agents/mcp/server';
 import contracts from './tool-contracts.json' with { type: 'json' };
 import { catalogue, invoke, failure, descriptions } from './catalogue.mjs';
 import { createSeriesmateProvider } from './bridge/backend.mjs';
+import { createGlobalLimiter } from './quota.mjs';
 
 export const instructions = 'Seriesmate MCP is a read-only public catalogue demo. '
   + 'Use search_titles or get_similar_titles, then verify every recommendation with get_title. '
@@ -64,7 +65,7 @@ export function createServer(limiter = allowCall, provider = seedProvider) {
     const name = request.params.name;
     let payload;
     try {
-      payload = limiter() ? await provider.invoke(name, request.params.arguments ?? {})
+      payload = await limiter() ? await provider.invoke(name, request.params.arguments ?? {})
         : failure('rate_limited', 'Tool-call limit reached; retry after 60 seconds', true);
     } catch {
       payload = failure('upstream_error', 'Catalogue operation failed');
@@ -134,7 +135,11 @@ export default {
       if (bytes === null) return json({ error: 'Request body exceeds 64 KiB' }, 413);
       request = new Request(request, { body: bytes });
     }
-    const handler = createMcpHandler(() => createServer(allowCall, provider), {
+    const globalLimiter = createGlobalLimiter(env);
+    const limiter = provider.source === 'seriesmate'
+      ? async () => allowCall() && await globalLimiter()
+      : allowCall;
+    const handler = createMcpHandler(() => createServer(limiter, provider), {
       route: '/mcp', legacy: 'stateless',
       allowedHostnames: [url.hostname],
       allowedOriginHostnames: [url.hostname, 'chatgpt.com', 'localhost', '127.0.0.1'],

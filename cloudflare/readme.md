@@ -144,9 +144,10 @@ are for tests and must not be exposed as Cloudflare service entrypoints.
 - Input limits, strict extra-field rejection, 400-character summaries and
   deterministic filters/ranking match the anonymous seed use case.
 - MCP errors expose a safe structured envelope; personal tools do not exist.
-- A 30-call/minute anonymous throttle is best effort **per Worker isolate**.
-  It is neither global nor persistent and is reset on a new isolate. Add platform
-  abuse controls before relying on a global public service quota.
+- Real-catalogue mode enforces a persistent, shared 30-tool-call rolling minute
+  quota through a SQLite Durable Object. Both public hosts share one fixed object.
+  Missing or failed quota blocks backend access. Seed mode keeps its local throttle.
+  This is not a total spending cap; see [cost protection](cost-protection.md).
 - Request bodies are limited to 64 KiB. Host and browser-origin allowlists remain
   enabled. Origin-less MCP clients are accepted; CORS is not authentication.
 - No dynamic updates, telemetry integration or upstream catalogue requests are

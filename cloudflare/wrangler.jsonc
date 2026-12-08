@@ -3,8 +3,28 @@
   "name": "seriesmate-mcp",
   "main": "dist/seriesmate-mcp.js",
   "compatibility_date": "2026-12-08",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "workers_dev": true,
   "preview_urls": false,
-  "observability": { "enabled": false }
+  "observability": {
+    "enabled": false
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CATALOGUE_QUOTA",
+        "class_name": "CatalogueQuota"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "catalogue-quota-v1",
+      "new_sqlite_classes": [
+        "CatalogueQuota"
+      ]
+    }
+  ]
 }

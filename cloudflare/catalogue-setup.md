@@ -89,8 +89,10 @@ Manual equivalent:
 - The Edge Function can call only one fixed read-only RPC. The Worker projects its
   response onto the public schema, limits its size and sanitizes errors. No automatic
   retries or seed fallback are performed after backend failure.
-- The existing anonymous throttle remains best effort per Worker isolate. It is not
-  a persistent global quota. Review platform abuse controls before broad distribution.
+- Real-catalogue mode now requires the CATALOGUE_QUOTA SQLite Durable Object.
+  One fixed identity enforces at most 30 admitted tool calls per rolling 60 seconds
+  across all Worker isolates and hostnames. Missing/failed quota stops backend access.
+  The local throttle remains an additional prefilter. See `cost-protection.md`.
 - Supabase deployment/grants and production performance still need user verification.
 
 Backend source and detailed rollout notes are in the Seriesmate app checkout at

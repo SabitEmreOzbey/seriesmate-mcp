@@ -9,7 +9,7 @@ if [[ ! -f dist/seriesmate-mcp.js ]]; then
   echo "Missing compiled Worker. Run npm ci && npm run build first."
   exit 1
 fi
-printf '\nSeriesmate MCP: publishes the read-only seed demo to your Cloudflare account.\n'
+printf '\nSeriesmate MCP: publishes the configured read-only catalogue Worker to your Cloudflare account.\n'
 printf 'Requests: account read, user read, Worker scripts write; refresh access is added by Wrangler.\n'
 printf 'Worker script access is account-wide, not restricted to this one Worker.\n'
 printf 'No billing, DNS, routes, KV, R2 or D1 permissions are requested by this script.\n'

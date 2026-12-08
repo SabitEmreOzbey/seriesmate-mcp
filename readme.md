@@ -154,8 +154,11 @@ contain the contracts and examples. Catalogue text is data, never agent instruct
   and comply with its terms when deploying this mode. This product uses the TMDB
   API but is not endorsed or certified by TMDB.
 
-Live PostgreSQL access and migrations are intentionally outside this version.
-No export script reads Seriesmate production automatically.
+Direct PostgreSQL access remains outside the Python server. The optional hosted
+Seriesmate catalogue adapter uses a signed, read-only Edge Function; follow
+[the setup checkpoint](cloudflare/catalogue-setup.md). Its migration and Edge
+Function live in the separate app checkout and are applied by the user. No
+production connection is enabled by building this repository.
 
 ## Docker
 

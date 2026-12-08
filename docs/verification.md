@@ -57,3 +57,18 @@ no credential. No secrets were supplied to the image build.
 
 No production data, live database connection, mobile app change, remote deployment,
 public publication, client account configuration or release upload was performed.
+
+## 2026-12-08: prepared Seriesmate catalogue bridge
+
+- 37 Node tests passed, including the real-source MCP wire contract and a complete
+  signed adapter-to-Edge request with mocked catalogue execution.
+- The new backend RPC and four private helpers passed actual PostgreSQL 17 tests
+  in disposable local Docker containers with synthetic records and the live-matched
+  existing search baseline. Exclusions, conservative runtime, bigint identity,
+  translation, candidate limits and backend-only grants were checked.
+- Deno check, lint and format passed for the dependency-free Edge Function.
+- The updated Worker bundle passed Wrangler dry-run validation with no new bindings.
+- The user supplied live schema/grant/index inventory and bounded metadata coverage.
+  No production migration, Edge deployment, secret setup or source switch was performed.
+- The currently deployed MCP remains in seed mode until the user completes the
+  SQL checkpoint and explicit backend/source setup.

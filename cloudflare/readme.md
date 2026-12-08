@@ -6,6 +6,14 @@ production database, user collections, feedback writes, external API keys, D1,
 Durable Object or other service binding. The Python server remains available in
 the parent repository for local/private use.
 
+## Optional real Seriesmate catalogue
+
+The prepared 0.2.0 Worker can use the read-only signed Supabase bridge. Follow
+[catalogue-setup.md](catalogue-setup.md) after the backend SQL checkpoint is verified.
+No production connection is enabled by default. `SERIESMATE_SOURCE=seriesmate`
+requires both an approved Edge URL and a signing secret, and never falls back to
+seed on failure. The administrative Supabase key stays only inside Supabase.
+
 ## Publish the prepared file
 
 The release archive already includes `dist/seriesmate-mcp.js`: a self-contained

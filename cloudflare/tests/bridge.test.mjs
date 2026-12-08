@@ -174,3 +174,16 @@ test('real catalogue provider retains MCP wire contracts and bounded source desc
   const invalid = await rpc('tools/call', { name: 'get_title', arguments: { title_id: 'seed:003' } });
   assert.equal(invalid.result.isError, true);
 });
+
+
+test('diagnostic stages reveal no upstream values or credentials', async () => {
+  for (const [fetcher, stage] of [
+    [async () => { throw new Error(secret); }, 'connection'],
+    [async () => new Response('not-json-' + secret), 'response_json'],
+    [async () => Response.json({ secret }), 'response_schema'],
+  ]) {
+    const result = await createSeriesmateProvider(env, fetcher).invoke('search_titles', { limit: 3 });
+    assert.equal(result.message, `Catalogue bridge failed at ${stage}`);
+    assert.ok(!JSON.stringify(result).includes(secret));
+  }
+});

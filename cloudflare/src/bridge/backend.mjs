@@ -60,10 +60,13 @@ export function createSeriesmateProvider(env, fetcher = fetch) {
       const args = parseInput(operation, input);
       if (!args) return fail('invalid_input', 'Arguments violate catalogue constraints');
       if (!configured) return fail('upstream_error', 'Seriesmate catalogue connection is not configured');
+      let stage = 'signing';
       try {
         const body = JSON.stringify({ operation, arguments: args });
+        const signedHeaders = await signRequest(secret, body);
+        stage = 'connection';
         const response = await fetcher(url, { method: 'POST', redirect: 'error',
-          headers: { 'Content-Type': 'application/json', ...await signRequest(secret, body) },
+          headers: { 'Content-Type': 'application/json', ...signedHeaders },
           body, signal: AbortSignal.timeout(5000) });
         if (!response.ok) {
           if ([401, 403].includes(response.status)) return fail('upstream_error', 'Catalogue bridge authentication failed');
@@ -71,13 +74,17 @@ export function createSeriesmateProvider(env, fetcher = fetch) {
           if (response.status === 504) return fail('timeout', 'Catalogue query timed out', true);
           return fail('upstream_error', 'Catalogue bridge is temporarily unavailable', response.status >= 500);
         }
+        stage = 'response_body';
         const text = await readBoundedText(response.body, 131072);
         if (text === null) throw new Error('Response too large');
-        return resultFor(operation, args, JSON.parse(text));
+        stage = 'response_json';
+        const value = JSON.parse(text);
+        stage = 'response_schema';
+        return resultFor(operation, args, value);
       } catch (error) {
         return error?.name === 'TimeoutError' || error?.name === 'AbortError'
           ? fail('timeout', 'Catalogue request timed out', true)
-          : fail('upstream_error', 'Catalogue response could not be verified', true);
+          : fail('upstream_error', `Catalogue bridge failed at ${stage}`, true);
       }
     },
   };

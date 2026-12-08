@@ -72,3 +72,15 @@ public publication, client account configuration or release upload was performed
   No production migration, Edge deployment, secret setup or source switch was performed.
 - The currently deployed MCP remains in seed mode until the user completes the
   SQL checkpoint and explicit backend/source setup.
+
+
+## 2026-12-08: user-verified SQL backend
+
+The user supplied a successful production SQL postcheck at 19:34:46Z. New RPC
+body MD5 is `91593a12abc445aebdac5d4d6e919d3b`; the existing search body remains
+`2645068775925c8520c6968bd59cf1a7`. Anonymous/authenticated execution is denied;
+service_role and edge_function_caller execution is allowed. Three detail reads
+returned `source: seriesmate`. The discovery result of 96 is candidate-pool-local.
+This is user-supplied evidence, not an agent production query. Edge and Worker
+activation remain pending. The configuration helper passed mocked success and
+secret-upload failure checks; no real deployment commands were executed.

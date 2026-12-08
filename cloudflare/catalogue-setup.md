@@ -1,7 +1,10 @@
 # Connect the public MCP tools to Seriesmate's catalogue
 
-Status: adapter and Edge Function are prepared and locally tested. No production
-migration, secret setup, Edge deployment or source switch was performed by the agent.
+Status: the user applied the SQL backend and supplied a successful postcheck at
+2026-12-08T19:34:46Z. RPC fingerprint and backend-only grants match expectations;
+the existing search RPC fingerprint is unchanged. Edge deployment, signing-secret
+setup and the Worker source switch are still pending. No production operation
+was performed by the agent.
 The default Worker remains in seed mode until explicitly configured otherwise.
 
 ## First checkpoint
@@ -21,6 +24,24 @@ migration history automatically; reconcile the exact applied version before a
 later normal CLI migration push.
 
 ## After the SQL result is verified
+
+The verified SQL checkpoint is complete. Do not reapply the migration. From this
+folder, run the prepared helper with the app checkout path:
+
+```sh
+./configure-catalogue.command /Users/sabitemreozbey/Developer/seriesmate_new/frontend/app
+```
+
+The helper reads the already linked project's public reference, generates a secret
+locally, stores it on both platforms, deploys only the Edge Function and activates
+the Worker. It reuses existing CLI credentials, does not run migrations and does
+not transfer the Supabase administrative key. A temporary secret file is owner-only
+and removed on exit. If a command fails, stop and inspect the error before retrying;
+a retry rotates the secret and may briefly interrupt an already active bridge.
+Mocked success/failure checks verified matching secrets, command order, deployment
+flags, cleanup and that a failed secret upload prevents source activation.
+
+Manual equivalent:
 
 1. Generate a random 32-byte lowercase hexadecimal signing secret locally.
    Store the same value as `SERIESMATE_MCP_CATALOG_SECRET` in Supabase Edge secrets

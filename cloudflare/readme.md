@@ -83,15 +83,15 @@ scope names; a real account deployment has not yet been verified.
 
 ## Optional custom domain
 
-Once the workers.dev endpoint works, attach **seriesmate-mcp.emreozbey.dev** to
+Once the workers.dev endpoint works, attach **mcp.seriesmate.com** to
 this Worker through Cloudflare's Custom Domains workflow if your zone/account
 supports it. The host is already allowlisted in the code. Domain/DNS/HTTPS
 configuration is not automatically changed by this package. Do not replace the
-root `emreozbey.dev` site. Do not merely point an arbitrary DNS record at an IP.
+root `seriesmate.com` site. Do not merely point an arbitrary DNS record at an IP.
 The intended endpoint after verified domain attachment is:
 
 ```text
-https://seriesmate-mcp.emreozbey.dev/mcp
+https://mcp.seriesmate.com/mcp
 ```
 
 For a different Worker name or hostname, update the explicit host/origin allowlist

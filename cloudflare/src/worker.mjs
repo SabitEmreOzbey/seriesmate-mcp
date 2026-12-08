@@ -47,7 +47,7 @@ export function createServer(limiter = allowCall) {
 }
 
 export function allowedHost(hostname) {
-  return ['localhost', '127.0.0.1', '[::1]', 'seriesmate-mcp.emreozbey.dev'].includes(hostname)
+  return ['localhost', '127.0.0.1', '[::1]', 'seriesmate-mcp.emreozbey.dev', 'mcp.seriesmate.com'].includes(hostname)
     || /^seriesmate-mcp\.[a-z0-9-]+\.workers\.dev$/.test(hostname);
 }
 const json = (value, status = 200, headers = {}) => Response.json(value, {

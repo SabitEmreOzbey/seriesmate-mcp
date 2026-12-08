@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { createLimiter, allowedHost } from '../src/worker.mjs';
 
-const endpoint = 'https://seriesmate-mcp.test-account.workers.dev/mcp';
+const endpoint = 'https://mcp.seriesmate.com/mcp';
 const context = { waitUntil() {}, passThroughOnException() {} };
 async function rpc(method, params = {}, id = 1) {
   const response = await worker.fetch(new Request(endpoint, {
@@ -49,6 +49,8 @@ test('invalid inputs retain domain envelope on the wire', async () => {
 
 test('host allowlist covers the named Worker and chosen custom domain only', () => {
   assert.ok(allowedHost('seriesmate-mcp.emreozbey.dev'));
+  assert.ok(allowedHost('mcp.seriesmate.com'));
+  assert.ok(!allowedHost('mcp.seriesmate.com.attacker.example'));
   assert.ok(allowedHost('seriesmate-mcp.test-account.workers.dev'));
   assert.ok(!allowedHost('emreozbey.dev'));
   assert.ok(!allowedHost('evil.workers.dev'));

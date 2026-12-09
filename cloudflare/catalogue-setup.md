@@ -1,11 +1,10 @@
 # Connect the public MCP tools to Seriesmate's catalogue
 
-Status: the user applied the SQL backend and supplied a successful postcheck at
-2026-12-08T19:34:46Z. RPC fingerprint and backend-only grants match expectations;
-the existing search RPC fingerprint is unchanged. Edge deployment, signing-secret
-setup and the Worker source switch are still pending. No production operation
-was performed by the agent.
-The default Worker remains in seed mode until explicitly configured otherwise.
+Status: the maintainer completed the SQL, Edge and Worker rollout and verified
+real catalogue access in ChatGPT. The public checkout defaults to seed and does
+not contain deployment credentials. The instructions below are for maintainers
+who have access to the separate Seriesmate backend checkout, not prerequisites
+for running the offline demo.
 
 ## First checkpoint
 
@@ -29,7 +28,7 @@ The verified SQL checkpoint is complete. Do not reapply the migration. From this
 folder, run the prepared helper with the app checkout path:
 
 ```sh
-./configure-catalogue.command /Users/sabitemreozbey/Developer/seriesmate_new/frontend/app
+./configure-catalogue.command /absolute/path/to/seriesmate-app
 ```
 
 The helper reads the already linked project's public reference, generates a secret

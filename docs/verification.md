@@ -1,5 +1,22 @@
 # Verification record
 
+## Current public-release checkpoint: 2026-12-09
+
+- The user deployed the real-catalogue Worker, signed Edge Function and backend RPC.
+- The user then deployed `CATALOGUE_QUOTA` and verified normal ChatGPT catalogue
+  access: one search and three individual details succeeded with `source: seriesmate`.
+- ChatGPT acceptance is complete for this public read-only path. Other real client
+  sessions and real Seriesmate OAuth/account integration are not claimed.
+- 66 Python tests and lint/format/tool-reference checks were repeated successfully
+  on 2026-12-09. The latest Worker run passed 43 tests; local workerd verified quota
+  concurrency and persistence. No production load test was performed.
+- GitHub publication, remote CI and release tagging await the user's push approval.
+
+The dated entries below are historical checkpoints. Earlier pending-deployment
+statements describe their date, not the current hosted status.
+
+## Initial implementation record
+
 Date: 2026-12-07
 
 Final checkout: `~/Developer/seriesmate-mcp`, branch `develop`. The clean locked

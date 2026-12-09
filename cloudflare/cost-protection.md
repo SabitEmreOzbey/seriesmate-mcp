@@ -1,6 +1,7 @@
 # Catalogue cost protection
 
-Status: prepared and locally tested; user deployment and live confirmation pending.
+Status: deployed by the maintainer; normal ChatGPT catalogue access verified after deployment.
+Concurrency and restart tests were performed locally with mocked backend HTTP.
 
 ## Where the brake sits
 

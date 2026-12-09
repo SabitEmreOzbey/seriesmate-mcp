@@ -3,7 +3,7 @@
 | Client/surface | Connection | Workflow | Automated evidence | Manual acceptance |
 | --- | --- | --- | --- | --- |
 | Codex local CLI / desktop / IDE host | stdio, HTTP bearer or OAuth | Initialization guidance plus optional shared skill | Real stdio and HTTP SDK sessions | Pending actual client session |
-| ChatGPT remote plugin | HTTPS HTTP or supported secure tunnel | Initialization guidance; bundle skill in a configured plugin | Anonymous HTTP and OAuth metadata/JWT tests | Pending hosted endpoint and actual connection |
+| ChatGPT remote plugin | HTTPS HTTP or supported secure tunnel | Initialization guidance; bundle skill in a configured plugin | Anonymous HTTP and OAuth metadata/JWT tests | User-verified hosted catalogue search and three detail calls; quota-enabled deployment verified |
 | Claude Code / Desktop | Local stdio config | Initialization guidance; Code can install shared skill | Real stdio SDK session | Pending actual client session |
 | Hermes | Local stdio registration | Initialization guidance plus shared skill | Real stdio SDK session | Pending actual client session |
 

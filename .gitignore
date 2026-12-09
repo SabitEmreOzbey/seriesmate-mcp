@@ -1,16 +1,55 @@
+# Python and test/build outputs
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+.coverage
+.coverage.*
+htmlcov/
 dist/
 build/
-.env
-.env.*
+
+# Node and local Cloudflare state
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Credentials and local environment files; examples contain placeholders only
+.env*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.netrc
+credentials*.json
+credentials.*
+secrets*.json
+secrets.*
+*.secrets.*
+*.keystore
+*.jks
+.aws/
+.ssh/
+
+# Local catalogues, preferences, exports and snapshots
 data/
+exports/
+snapshots/
 *.db
 *.db-*
+*.db.*
 *.sqlite*
+
+# Local logs, archives and recordings; small reviewed PNG screenshots may be added
+*.log
+*.zip
+*.tar.gz
+*.mp4
+*.mov
 .DS_Store

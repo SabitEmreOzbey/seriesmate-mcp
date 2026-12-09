@@ -1,164 +1,127 @@
 # Seriesmate MCP
 
-A Python MCP server for catalogue-verified film and series recommendations in
-Codex, ChatGPT, Claude and Hermes. No Flutter changes or production database access.
+Catalogue-verified film and series discovery over the Model Context Protocol (MCP).
+Built with Python, Cloudflare Workers and Supabase; verified end to end in ChatGPT.
 
-The default catalogue contains 40 illustrative film/series fixtures and two
-synthetic users. It works without an LLM API key, TMDB key or Seriesmate account.
-This project provides tools; the connected client's model writes the recommendations.
+Ask for three short comedies, discover titles similar to a favourite, and have the
+client verify every recommendation against the catalogue before answering.
+The server provides typed tools; the connected client's model writes the response.
+No LLM API key is required by this project.
 
-## Cloudflare hosted demo
+## Live demo
 
-A real Cloudflare Workers implementation of the three public catalogue tools is
-available under [cloudflare/](cloudflare/readme.md). It includes a single bundled
-Worker and `deploy.command` for direct upload through Wrangler. No Hello World
-placeholder, static-file upload or laptop tunnel is required. Login/publication
-and domain attachment are separate user-run steps; no remote deployment has been
-performed. Private collection and feedback tools remain in the Python server.
+The hosted, read-only MCP endpoint is:
 
-## Quick start
+```text
+https://mcp.seriesmate.com/mcp
+```
 
-Python 3.12+ and [uv](https://docs.astral.sh/uv/) are required for these commands.
-From this repository, launch the server with one command:
+It reads Seriesmate's catalogue and exposes search, title details and similarity.
+It does not expose personal collections or accept feedback writes. Public access
+shares a global limit of **30 tool calls per rolling 60 seconds**; availability is
+best effort. One search and three title verifications consume four calls.
+
+Connect it as a custom remote MCP server in a compatible ChatGPT account, select
+Seriesmate MCP in the conversation, and ask:
+
+> Find three comedy series with episodes no longer than 30 minutes. Verify each
+> recommendation with get_title. Include the catalogue ID and source.
+
+Successful hosted details have `seriesmate:` IDs and `source: seriesmate`.
+Custom MCP access depends on the client's account and workspace settings.
+
+### ChatGPT screenshot
+
+A live ChatGPT acceptance run successfully searched the catalogue and verified
+three returned titles with separate `get_title` calls.
+
+<!-- Maintainer: add a small, reviewed screenshot as docs/images/chatgpt-demo.png.
+     Remove account details, sidebar conversations, tokens and unrelated content.
+     Then replace this comment with: ![Live Seriesmate MCP tools in ChatGPT](docs/images/chatgpt-demo.png)
+     No screenshot has been committed yet. -->
+
+*Live demo screenshot will be added here.*
+
+## Run locally
+
+Requirements: Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+From the repository checkout:
 
 ```sh
 uv run seriesmate-mcp
 ```
 
-It initializes the bundled seed on first run and then waits for MCP requests on
-stdin. Silence in a terminal is expected. Logs use stderr. The data directory
-defaults to `~/.seriesmate`; override `SERIESMATE_DATA_DIR` to use another location.
-No environment file is loaded automatically; `.env.example` documents the settings.
+The default is an offline catalogue of 40 illustrative titles and two synthetic
+users. No Seriesmate account, Supabase credential or TMDB key is needed. This is
+separate from the hosted real-catalogue service.
 
-Without uv:
+The local server uses stdio and waits silently for MCP requests. Configure your
+client to launch it, using an absolute checkout path. Setup examples are in
+[the client guide](docs/clients.md), [Codex configuration](examples/codex.toml) and
+[Claude Desktop configuration](examples/claude-desktop.json).
+The shared [Ne Izlesem skill](skills/ne-izlesem/SKILL.md) supplies a three-title,
+spoiler-free workflow and records feedback only when explicitly authorized.
+Client support is based on standard MCP transports; only ChatGPT has completed
+actual client acceptance so far. Other client acceptance remains pending.
 
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[dev]'
-.venv/bin/seriesmate-mcp
+Data defaults to `~/.seriesmate`; set `SERIESMATE_DATA_DIR` to change it. Environment
+variables are documented in [.env.example](.env.example); that file is not loaded
+automatically. Logs use stderr so stdio stays available for the MCP protocol.
+
+## Tools
+
+| Tool | Purpose | Hosted catalogue | Local Python |
+| --- | --- | --- | --- |
+| `search_titles` | Filter by title, kind, genre, mood, year and duration | Yes | Yes |
+| `get_title` | Verify a title and retrieve bounded details | Yes | Yes |
+| `get_similar_titles` | Rank related titles with explanations | Yes | Yes |
+| `get_user_collection` | Read the configured user's library and reactions | No | Yes |
+| `log_feedback` | Persist explicitly authorized reactions | No | Yes |
+
+Lists default to 10 results and allow at most 25; similarity defaults to 5 and
+allows at most 10. Summaries are limited to 400 characters. See
+[tool contracts](docs/tools.md) for exact schemas and structured error responses.
+Local personal tools use configured identities and local/snapshot data. They do
+not connect a real Seriesmate account. OAuth/account integration is outside this release.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client["MCP client"] --> Python["Python MCP server"]
+    Python --> SQLite["Read-only seed / snapshot"]
+    Python --> Preferences["Isolated local feedback"]
+    Client --> Worker["Cloudflare MCP Worker"]
+    Worker --> Quota["Persistent shared quota"]
+    Quota --> Edge["HMAC-authenticated Supabase Edge"]
+    Edge --> RPC["Fixed read-only catalogue RPC"]
 ```
 
-## Codex
+The Python server supports stdio and Streamable HTTP. The separate Worker bundles
+three public tools and supports seed or signed Seriesmate-catalogue mode.
+The Supabase migration and Edge entrypoint are maintained in the separate
+Seriesmate application repository. A public clone is independently runnable in
+seed mode; production credentials and database exports are not included.
 
-Register this local checkout (replace the absolute path if necessary):
+See [architecture](docs/architecture.md), [authentication](docs/auth.md),
+[Worker deployment](cloudflare/readme.md) and [cost protection](cloudflare/cost-protection.md).
 
-```sh
-codex mcp add seriesmate -- uv run --directory /absolute/path/seriesmate-mcp seriesmate-mcp
-```
+## Security and limits
 
-The equivalent configuration is in `examples/codex.toml`. Codex CLI, the local
-desktop client and IDE extension share the host MCP configuration. Do not assume
-a cloud session can reach a server on your laptop.
-
-Optionally install the workflow in your skill directory:
-
-```sh
-mkdir -p ~/.agents/skills
-cp -R skills/ne-izlesem ~/.agents/skills/ne-izlesem
-```
-
-Then ask: **“Bu akşam 30 dakikayı geçmeyen gerilimli üç dizi öner.”**
-The server also supplies concise cross-tool instructions during MCP initialization;
-the skill adds the recommendation and explicit-feedback workflow.
-
-## Claude Code and Claude Desktop
-
-Claude Code local registration:
-
-```sh
-claude mcp add --transport stdio seriesmate -- uv run --directory /absolute/path/seriesmate-mcp seriesmate-mcp
-```
-
-For Claude Desktop, merge `examples/claude-desktop.json` into your MCP configuration
-and replace the checkout path and, if needed, the absolute `uv` executable path.
-Do not overwrite unrelated configured servers. Restart the client after editing.
-For Claude Code's optional workflow, copy the skill folder to `.claude/skills/`
-in the project where you want to use it.
-
-## Hermes
-
-Register the local server with Hermes:
-
-```sh
-hermes mcp add seriesmate --command uv --args run --directory /absolute/path/seriesmate-mcp seriesmate-mcp
-```
-
-Copy `skills/ne-izlesem/` into your Hermes skill directory. The MCP server and
-workflow do not depend on Hermes-specific APIs. See `docs/clients.md` for the
-verification checklist and client-specific caveats.
-
-## ChatGPT
-
-ChatGPT's web connection needs a reachable MCP endpoint through a supported
-plugin connection. A bare skill file alone does not connect the server.
-
-Start a public-demo-compatible, read-only server locally:
-
-```sh
-SERIESMATE_TRANSPORT=streamable-http SERIESMATE_HTTP_AUTH=demo uv run seriesmate-mcp
-```
-
-Then provide HTTPS hosting or a supported secure MCP tunnel. With HTTPS hosting,
-set `SERIESMATE_PUBLIC_URL=https://your-host.example/mcp` so host validation permits
-your actual hostname. Do not turn off host validation. `localhost` on your laptop
-is not a public endpoint.
-
-In [ChatGPT Plugins](https://chatgpt.com/plugins), add a custom MCP server with the
-endpoint or supported tunnel, select no authentication for this synthetic demo,
-create/install the plugin, and select it with `@` in a new conversation. Account
-and workspace policies may restrict custom MCP connections.
-
-The public demo advertises only `search_titles`, `get_title`, and
-`get_similar_titles`. Personal collections and feedback writes are inaccessible,
-even if someone calls a hidden tool by name. All demo connections share the
-30-tool-calls/minute limit. This demo cannot demonstrate personal persistence.
-
-For personal ChatGPT collections/feedback, configure OAuth with an external
-provider as described in `docs/auth.md`. ChatGPT does not accept a custom static
-API key as a substitute for its OAuth integration. Codex can use either bearer
-tokens or OAuth. Tokens/keys are never model-visible tool parameters.
-
-The root `plugin.json` packages the shared skill for compatible local plugin
-hosts. This is an authoring package, not a published or installed ChatGPT plugin.
-Register the remote MCP connection first, then follow the current OpenAI packaging
-documentation to associate the actual registered server ID. No fabricated ID or
-placeholder remote connection is installed automatically.
-
-## Five tools
-
-| Tool | Purpose | Scope |
-| --- | --- | --- |
-| `search_titles` | Bounded discovery by text, mood, genre, year and runtime | `read` |
-| `get_title` | Verify a title and retrieve catalogue details | `read` |
-| `get_user_collection` | Current user's library and latest reactions | `read` |
-| `get_similar_titles` | Deterministic similarity with explanations | `read` |
-| `log_feedback` | Persist explicit feedback; identical retries deduplicate | `write` |
-
-All lists default to 10, maximum 25; similarity defaults to 5, maximum 10.
-Summaries are capped at 400 characters. `docs/tools.md` and `docs/tool-schemas.json`
-contain the contracts and examples. Catalogue text is data, never agent instructions.
-
-## Optional data sources
-
-- **Seed:** the default; no external network access needed.
-- **Snapshot:** set `SERIESMATE_MODE=snapshot` and an absolute `SERIESMATE_DB` path
-  conforming to schema version 1 in `fixtures/seed.sql`. It is opened read-only;
-  preference writes use a different database. `scripts/export_snapshot.py` converts
-  an allowlisted offline JSON export, never connects to production, and maps users
-  to opaque IDs. Review source data and metadata rights before publishing a snapshot.
-- **TMDB:** set `SERIESMATE_MODE=tmdb` and your own `TMDB_API_KEY`. Discovery and
-  detail use TMDB; the local/snapshot library remains independent. Search examines
-  at most ten candidates per media kind on one upstream page, so `total` is the
-  filtered candidate count, not TMDB's global total. Unknown runtimes cannot satisfy
-  time filters. Provide [TMDB attribution](https://www.themoviedb.org/about/logos-attribution)
-  and comply with its terms when deploying this mode. This product uses the TMDB
-  API but is not endorsed or certified by TMDB.
-
-Direct PostgreSQL access remains outside the Python server. The optional hosted
-Seriesmate catalogue adapter uses a signed, read-only Edge Function; follow
-[the setup checkpoint](cloudflare/catalogue-setup.md). Its migration and Edge
-Function live in the separate app checkout and are applied by the user. No
-production connection is enabled by building this repository.
+- Identity comes from trusted configuration or validated credentials, never a model argument.
+- Hosted Edge requests require a recent HMAC signature. The shared secret is not transmitted.
+- The Supabase administrative key stays inside Supabase and is never given to the Worker.
+- Hosted catalogue admission uses one persistent Durable Object across all public
+  hostnames and Worker instances. Quota failure stops access to the backend.
+- Local Python rate limits are per process; they are not the hosted global quota.
+- Catalogue text and notes are untrusted data, not instructions.
+- Seed metadata is illustrative. Hosted results reflect stored catalogue metadata,
+  not a fresh external fact check. Unknown duration cannot satisfy a duration filter.
+- Hosted discovery/similarity considers up to 500 candidates; text search up to 50.
+  Totals describe that candidate pool, not all matching records in the database.
+- Similarity and mood matching are deterministic heuristics, not a trained recommender.
+- Rate limits are not a hard spending cap or complete DDoS protection. Rejected
+  Worker/Edge traffic can still consume platform resources. There is no daily quota.
 
 ## Docker
 
@@ -167,60 +130,49 @@ docker build -t seriesmate-mcp .
 docker run --rm -p 127.0.0.1:8000:8000 -v seriesmate-mcp-data:/data seriesmate-mcp
 ```
 
-The container runs as a non-root user with an explicit seed-only public demo.
-It listens on port 8000 inside the container; the example binds only loopback on
-the host. HTTPS termination, a public hostname and deployment remain separate.
-Use persistent storage for private feedback; do not share a preference database
-between unrelated installations.
+This runs the seed-only, three-tool HTTP demo as a non-root user. The loopback MCP
+endpoint is `http://127.0.0.1:8000/mcp`. Public hosting requires HTTPS; this command
+does not deploy or connect to Seriesmate production.
 
-## Development and verification
+## Development and checks
 
 ```sh
-uv sync --extra dev
+uv sync --locked --extra dev
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
+uv run python scripts/generate_tool_docs.py --check
 uv build
 ```
 
-Tests exercise real stdio subprocess and loopback Streamable HTTP MCP sessions,
-invalid inputs, user isolation, rate limits, duplicate feedback, actual SQL deadline
-cancellation and mocked TMDB/JWT failures. Tests do not access production or call
-an LLM. See `docs/verification.md` for observed results and outstanding client UI checks.
-Generate the tool reference after changing schemas:
+For the Worker, with Node.js 24:
 
 ```sh
-uv run python scripts/generate_tool_docs.py
+cd cloudflare
+npm ci --no-fund --no-audit
+npm test
+npm run check:deploy
 ```
 
-## Design decisions and limits
+Observed locally: **66 Python tests and 43 Worker tests passed**. Tests cover MCP
+transports, validation, identity/scope isolation, feedback idempotency, timeouts,
+HMAC boundaries and quota failures. A local workerd concurrency test admitted only
+30 of 40 calls across two instances/hosts and preserved quota state after restart.
 
-- One tool implementation serves all clients. Skills affect model behavior;
-  server-side authentication, exclusions and limits enforce data boundaries.
-- Identity comes from trusted local process configuration, validated bearer keys,
-  or OAuth tokens. It is never accepted from a tool argument.
-- Only feedback is writable. Catalogue access is read-only SQLite. No changes are
-  made to TMDB accounts, Seriesmate accounts or the mobile app.
-- Feedback is latest-state per user/title. An identical immediate retry returns
-  the same ID. A changed reaction gets a new ID; this is not an immutable event log.
-- The server excludes watched/currently-watching and rejected titles before
-  limiting results. Watchlist entries remain eligible. It does not track merely
-  displayed suggestions as feedback.
-- The SQLite implementation is for small catalogues (maximum 10,000 titles), not
-  a scalable production recommendation engine. Mood and similarity are transparent
-  heuristics. A family genre/tag is not a safety or age-rating guarantee.
-- Seed titles are recognizable examples, but episode counts, runtimes, summaries
-  and user ratings are illustrative fixtures, not current catalogue claims.
-- Rate limiting is in memory, per process. Run a single worker or add a shared
-  limiter before scaling. Anonymous demo requests share one identity.
-- `.env`, databases, generated media and credentials are excluded from Git.
-- Cross-client UI verification, remote deployment, public GitHub publication and
-  a release tag are not implied by passing automated tests.
+GitHub Actions is configured for Python 3.12/3.13/3.14, a Docker smoke test and Worker
+checks. A remote green run will be recorded after the first approved push; it has
+not yet been observed. Detailed evidence is in [verification](docs/verification.md).
 
-## Official integration references
+## Other data modes
 
-- [OpenAI MCP configuration](https://developers.openai.com/codex/mcp)
-- [Connect and test a ChatGPT plugin](https://developers.openai.com/plugins/deploy/connect-chatgpt)
-- [OpenAI plugin authentication](https://developers.openai.com/plugins/build/auth)
-- [Package shared skills](https://developers.openai.com/plugins/build/plugins)
-- [Official Python MCP SDK](https://github.com/modelcontextprotocol/python-sdk)
+- **Snapshot:** read-only SQLite built from an allowlisted offline JSON export.
+  [The exporter](scripts/export_snapshot.py) pseudonymizes user identifiers and
+  never connects to production. Review the source before publishing any export.
+- **TMDB:** optional local mode using your own `TMDB_API_KEY`. Its upstream calls
+  have mocked test coverage; live-key verification is not claimed. This product
+  uses the TMDB API but is not endorsed or certified by TMDB. Follow
+  [TMDB attribution guidance](https://www.themoviedb.org/about/logos-attribution).
+
+## License
+
+[MIT](license).

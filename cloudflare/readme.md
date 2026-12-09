@@ -1,10 +1,11 @@
 # Seriesmate MCP for Cloudflare Workers
 
-This is the real, catalogue-only public MCP demo. It bundles 40 illustrative titles
-and exposes `search_titles`, `get_title` and `get_similar_titles`. It has no
-production database, user collections, feedback writes, external API keys, D1,
-Durable Object or other service binding. The Python server remains available in
-the parent repository for local/private use.
+This Worker exposes three public, read-only MCP catalogue tools. A source checkout
+defaults to 40 illustrative seed titles and needs no upstream credentials. The
+maintainer-hosted endpoint uses Seriesmate's real catalogue through the signed
+Supabase bridge. Real-catalogue mode requires a SQLite Durable Object quota.
+Neither mode exposes personal collections or feedback writes. The Python server
+in the parent repository provides local/private tools separately.
 
 ## Optional real Seriesmate catalogue
 
@@ -16,21 +17,21 @@ seed on failure. The administrative Supabase key stays only inside Supabase.
 
 ## Publish the prepared file
 
-The release archive already includes `dist/seriesmate-mcp.js`: a self-contained
-ES module with its SDK dependencies and seed data bundled. You do not need a
-Hello World deployment, a local tunnel, a GitHub integration or a build service.
+Build `dist/seriesmate-mcp.js` from the public source checkout. It is a self-contained
+ES module with SDK dependencies and seed data bundled; generated bundles are not
+committed. You do not need a Hello World deployment, a local tunnel or a build service.
 
 The dashboard's **Upload your static files** option serves static assets. It
 does not install this dynamic MCP server. Use Cloudflare's official Wrangler CLI
 to upload the prepared module directly:
 
 ```sh
-cd /Users/sabitemreozbey/Developer/seriesmate-mcp/cloudflare
+cd /absolute/path/to/seriesmate-mcp/cloudflare
+npm ci --no-fund --no-audit
+npm run build
 ./deploy.command
 ```
 
-For a source checkout without a compiled bundle, first run `npm ci && npm run build`.
-For an extracted archive, run the command from its `cloudflare` folder instead.
 Node.js/npm must be installed; use a supported current Node.js LTS release.
 The script pins Wrangler to 4.172.0 and requests only `account:read`, `user:read`
 and `workers_scripts:write` during browser-based Cloudflare login. Wrangler adds
